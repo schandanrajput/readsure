@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 mb-0">Dashboard</h1>
+            <div class="text-muted small">Reading mode: <strong th:text="${aiMode}">Offline</strong></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body">
+            <div class="rs-stat-n" th:text="${counts['total']}">0</div><div class="text-muted small">Documents</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body">
+            <div class="rs-stat-n text-success" th:text="${counts['AUTO_ACCEPTED']}">0</div><div class="text-muted small">Auto-accepted</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body">
+            <div class="rs-stat-n text-warning" th:text="${counts['NEEDS_REVIEW']}">0</div><div class="text-muted small">Needs review</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body">
+            <div class="rs-stat-n text-primary" th:text="${counts['APPROVED']}">0</div><div class="text-muted small">Approved by a person</div></div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card" sec:authorize="!hasAnyRole('REVIEWER','ADMIN')"><div class="card-body">
+                <h2 class="h5">View only</h2>
+                <p class="mb-0 text-muted">This account can look at documents and ask questions. Uploading and approving need a reviewer account.</p>
+            </div></div>
+            <div class="card" sec:authorize="hasAnyRole('REVIEWER','ADMIN')"><div class="card-body">
+                <h2 class="h5">Upload invoices</h2>
+                <p class="small text-muted">PDF or text invoices (max 2 MB each). Images need a Gemini key. Everyone using this demo can see what you upload, so use fake or sample documents only.</p>
+                <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
+                    <input id="file-input" class="form-control mb-2" type="file" name="files" multiple accept=".pdf,.txt,.png,.jpg,.jpeg,image/*" required>
+                    <button class="btn btn-primary" type="submit">Read documents</button>
+                    <button class="btn btn-outline-secondary" type="reset">Clear</button>
+                </form>
+                <div class="rs-camera-actions mt-3">
+                    <button id="btn-scan" type="button" class="btn btn-dark">Scan with camera</button>
+                    <label class="btn btn-outline-dark mb-0" for="photo-input">Take a photo</label>
+                    <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+                </div>
+                <p class="small text-muted mt-2 mb-0" th:unless="${aiMode == 'Gemini'}">Photos need a Gemini key to be read. Without one they go to the review queue for typing in.</p>
+                <div id="scan-overlay" class="rs-scan" hidden>
+                    <video id="scan-video" playsinline autoplay muted></video>
+                    <div class="rs-scan-frame"></div>
+                    <div class="rs-scan-bar">
+                        <button id="scan-cancel" type="button" class="btn btn-light">Cancel</button>
+                        <button id="scan-snap" type="button" class="btn btn-success btn-lg">Capture</button>
+                    </div>
+                </div>
+                <hr>
+                <form th:action="@{/samples/load}" method="post">
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">Load fake sample invoices</button>
+                </form>
+            </div></div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card"><div class="card-body">
+                <h2 class="h5">Waiting for a person</h2>
+                <p class="text-muted small" th:if="${#lists.isEmpty(queue)}">Nothing to review. Everything was read with high confidence.</p>
+                <table class="table table-sm align-middle" th:unless="${#lists.isEmpty(queue)}">
+                    <thead><tr><th>#</th><th>File</th><th>Vendor</th><th>Confidence</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${queue}">
+                        <td th:text="${d['id']}">1</td>
+                        <td th:text="${d['filename']}">file</td>
+                        <td th:text="${d['vendor']}">vendor</td>
+                        <td><span class="badge text-bg-warning" th:text="${d['confidence']}">40%</span></td>
+                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/documents/{id}(id=${d['id']})}">Review</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/capture.js}"></script>
+<div th:replace="~{fragments :: widget}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "ReadSure",
+  "short_name": "ReadSure",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f4f6fb",
+  "theme_color": "#101b3b",
+  "icons": [ { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" } ]
+}

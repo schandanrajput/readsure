@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('GST run')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<div class="container py-3">
+    <a th:href="@{/gst}" class="rs-back">GST match</a>
+    <h1 class="h4 my-2">Run <span th:text="${run.id}">1</span> <small class="text-muted fs-6" th:text="'· ' + ${run.sourceName}"></small></h1>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body"><div class="rs-stat-n" th:text="${run.booksCount}">0</div><div class="text-muted small">Invoices in our books</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body"><div class="rs-stat-n text-success" th:text="${run.matched}">0</div><div class="text-muted small">Matched</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body"><div class="rs-stat-n text-warning" th:text="${run.needsAttention}">0</div><div class="text-muted small">Need attention</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card rs-stat"><div class="card-body"><div class="rs-stat-n text-danger" th:text="${#numbers.formatDecimal(run.creditAtRisk, 1, 'COMMA', 0, 'POINT')}">0</div><div class="text-muted small">GST not to claim yet</div></div></div></div>
+    </div>
+
+    <div class="mb-2">
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/gst/runs/{id}(id=${run.id})}">All</a>
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/gst/runs/{id}(id=${run.id}, show='attention')}">Needs attention only</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Supplier</th><th>Invoice</th><th>Result</th><th class="text-end">Our GST</th><th class="text-end">Supplier GST</th><th>Suggestion</th><th>Decision</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td th:text="${row['f'].party}">supplier</td>
+                <td th:text="${row['f'].invoiceNo}">INV</td>
+                <td><span class="badge" th:classappend="${row['ok']} ? 'text-bg-success' : 'text-bg-warning'" th:text="${row['label']}">label</span></td>
+                <td class="text-end" th:text="${row['f'].booksTax}">0</td>
+                <td class="text-end" th:text="${row['f'].supplierTax}">0</td>
+                <td th:text="${row['f'].suggestedAction}">ACCEPT</td>
+                <td th:text="${row['f'].decision}">OPEN</td>
+                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/gst/findings/{id}(id=${row['f'].id})}">Open</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="text-muted">Nothing to show.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments :: widget}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

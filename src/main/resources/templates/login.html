@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sign in')}"></head>
+<body class="rs-login">
+<div class="container rs-signin">
+    <div class="text-center mb-4">
+        <div class="rs-brand">
+            <img class="rs-logo-lg" th:src="@{/img/icon.svg}" alt="">
+            <h1>Read<span class="rs-accent">Sure</span></h1>
+        </div>
+        <p class="rs-tagline mb-0">Documents read, checked and trusted.</p>
+    </div>
+    <div class="card shadow-sm"><div class="card-body">
+        <div class="alert alert-danger" th:if="${param.error}">Wrong username or password.</div>
+        <div class="alert alert-info" th:if="${param.logout}">You have been signed out.</div>
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3"><label class="form-label" for="username">Username</label>
+                <input class="form-control" id="username" name="username" autofocus required></div>
+            <div class="mb-3"><label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" name="password" type="password" required></div>
+            <button class="btn btn-primary w-100" type="submit">Sign in</button>
+        </form>
+    </div></div>
+    <p class="small rs-demo mt-3 text-center">Demo project: use fake data only, and note that GST rule notes are not tax advice.</p>
+</div>
+</body>
+</html>

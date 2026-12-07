@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · ReadSure'">ReadSure</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/icon.svg}">
+    <link rel="apple-touch-icon" th:href="@{/img/icon-180.png}">
+    <link rel="manifest" th:href="@{/manifest.webmanifest}">
+    <meta name="theme-color" content="#101b3b">
+</head>
+<body>
+<nav th:fragment="nav" class="navbar navbar-expand-md navbar-dark rs-nav">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><img class="rs-logo" th:src="@{/img/icon.svg}" alt="">Read<span class="rs-accent">Sure</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/documents}">Documents</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/documents(status='NEEDS_REVIEW')}">Review queue</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/gst}">GST match</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/ask}">Ask</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('REVIEWER','ADMIN')"><a class="nav-link" th:href="@{/eval}">Evaluation</a></li>
+            </ul>
+            <span class="navbar-text me-3 small" sec:authentication="name">user</span>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button class="btn btn-sm btn-outline-light" type="submit">Sign out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+<div th:fragment="flash" class="container mt-3">
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+</div>
+<div th:fragment="widget">
+    <footer class="rs-footer">ReadSure demo &middot; use fake data only &middot; GST rule notes are for orientation, not tax advice</footer>
+    <button id="rs-chat-toggle" class="btn rs-chat-toggle" type="button" aria-label="Ask ReadSure">Ask ReadSure</button>
+    <div id="rs-chat" class="rs-chat" hidden>
+        <div class="rs-chat-head"><span>Ask about your documents</span><button id="rs-chat-close" type="button" class="rs-chat-close" aria-label="Close chat">&times;</button></div>
+        <div id="rs-chat-log" class="rs-chat-log">
+            <div class="rs-msg rs-bot">Hi! Ask about the uploaded invoices, e.g. "What is the total of invoice INV-2026-0156?"</div>
+        </div>
+        <form id="rs-chat-form" class="rs-chat-form">
+            <input id="rs-chat-input" class="form-control form-control-sm" maxlength="400" placeholder="Type a question" autocomplete="off">
+            <button class="btn btn-sm btn-primary" type="submit">Send</button>
+        </form>
+    </div>
+    <script th:src="@{/js/widget.js}"></script>
+</div>
+</body>
+</html>

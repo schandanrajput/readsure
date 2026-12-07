@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Documents')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Documents <small class="text-muted fs-6" th:if="${status}" th:text="'· ' + ${status}"></small></h1>
+        <div>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/documents}">All</a>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/documents(status='NEEDS_REVIEW')}">Needs review</a>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/export.csv}">Export CSV</a>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>#</th><th>File</th><th>Vendor</th><th>Invoice</th><th>Total</th><th>Confidence</th><th>Status</th><th>Read by</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${docs}">
+                <td th:text="${d['id']}">1</td>
+                <td th:text="${d['filename']}">file</td>
+                <td th:text="${d['vendor']}">vendor</td>
+                <td th:text="${d['number']}">INV</td>
+                <td th:text="${d['total']}">0</td>
+                <td th:text="${d['confidence']}">0%</td>
+                <td><span class="badge"
+                          th:classappend="${d['status'] == 'AUTO_ACCEPTED'} ? 'text-bg-success' : (${d['status'] == 'NEEDS_REVIEW'} ? 'text-bg-warning' : (${d['status'] == 'APPROVED'} ? 'text-bg-primary' : 'text-bg-secondary'))"
+                          th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(d['status'],'_',' ')))}">status</span></td>
+                <td th:text="${d['extractor']}">rules</td>
+                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/documents/{id}(id=${d['id']})}">Open</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(docs)}"><td colspan="9" class="text-muted">No documents yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments :: widget}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

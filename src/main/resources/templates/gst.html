@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('GST match')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: flash}"></div>
+<div class="container py-3">
+    <h1 class="h3">GST match</h1>
+    <p class="text-muted">Compare the invoices ReadSure has read (<strong th:text="${booksCount}">0</strong> accepted so far) with what your suppliers reported.
+        For each difference the tool explains why, suggests what to do, and drafts a message. A person makes every decision.</p>
+    <div class="alert alert-secondary small">Demo with fake data. The supplier statement is a simple CSV
+        (<code>supplier,invoice_no,invoice_date,taxable_value,gst_amount</code>), not the GST portal's own file. Rule summaries are for orientation only and are not tax advice.</div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card"><div class="card-body" sec:authorize="hasAnyRole('REVIEWER','ADMIN')">
+                <h2 class="h5">Run a match</h2>
+                <form th:action="@{/gst/demo}" method="post" class="mb-3">
+                    <button class="btn btn-primary" type="submit" th:disabled="${booksCount == 0}">Try with a demo statement</button>
+                    <div class="small text-muted mt-1">Builds a fake supplier statement from your invoices with known problems added.</div>
+                </form>
+                <hr>
+                <form th:action="@{/gst/upload}" method="post" enctype="multipart/form-data">
+                    <input class="form-control mb-2" type="file" name="statement" accept=".csv,text/csv" required>
+                    <button class="btn btn-outline-primary" type="submit">Match my CSV</button>
+                </form>
+                <a class="small" th:href="@{/gst/sample.csv}">Download a sample CSV</a>
+            </div>
+            <div class="card-body" sec:authorize="!hasAnyRole('REVIEWER','ADMIN')">
+                <p class="mb-0 text-muted">Only reviewers can run a match. You can open the runs on the right.</p>
+            </div></div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card"><div class="card-body">
+                <h2 class="h5">Earlier runs</h2>
+                <p class="text-muted small" th:if="${#lists.isEmpty(runs)}">No runs yet.</p>
+                <table class="table table-sm align-middle" th:unless="${#lists.isEmpty(runs)}">
+                    <thead><tr><th>#</th><th>Statement</th><th>Matched</th><th>Needs attention</th><th class="text-end">GST not to claim yet</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${runs}">
+                        <td th:text="${r.id}">1</td>
+                        <td th:text="${r.sourceName}">file</td>
+                        <td th:text="${r.matched}">0</td>
+                        <td th:text="${r.needsAttention}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(r.creditAtRisk, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/gst/runs/{id}(id=${r.id})}">Open</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments :: widget}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
