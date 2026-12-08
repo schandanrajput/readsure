@@ -1,6 +1,9 @@
 # <img src="src/main/resources/static/img/icon-180.png" width="40" alt=""> ReadSure
 
 **Documents read, checked and trusted.**
+
+**Live demo:** https://readsure.onrender.com (sign-in details on request; the free server sleeps, so the first visit can take a minute or two)
+
 ReadSure reads invoices, checks that the numbers add up, sends doubtful ones to a person, and answers questions about the documents with sources, or says "I don't know".
 
 Java 17 · Spring Boot 3 · Spring Security · Spring Data JPA · Thymeleaf · PDFBox · Gemini (optional)
@@ -40,7 +43,7 @@ Be careful with these numbers: the generated invoices come from three fixed layo
 mvn spring-boot:run
 ```
 
-Open http://localhost:8080. Demo accounts: `demo / demo123` (can approve), `viewer / viewer123` (read only).
+Open http://localhost:8080. Local demo accounts (the live site uses different passwords): `demo / demo123` (can approve), `viewer / viewer123` (read only).
 Optional: `set GEMINI_API_KEY=...` before starting to turn on Gemini. Override passwords with `DEMO_PASSWORD`, `VIEWER_PASSWORD`, `ADMIN_PASSWORD` (the admin account has no default password).
 
 ```
