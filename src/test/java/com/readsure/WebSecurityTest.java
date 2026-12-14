@@ -50,6 +50,23 @@ class WebSecurityTest {
 
     @Test
     @WithMockUser(roles = "VIEWER")
+    void viewerCannotUploadThroughTheApi() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/documents")
+                        .file(new org.springframework.mock.web.MockMultipartFile("file", "a.txt", "text/plain", "x".getBytes())))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/documents")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "REVIEWER")
+    void reviewerCanUploadThroughTheApi() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/documents")
+                        .file(new org.springframework.mock.web.MockMultipartFile("file", "a.txt", "text/plain", "x".getBytes())))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
     void viewerCannotDelete() throws Exception {
         mvc.perform(post("/documents/2/delete").with(csrf())).andExpect(status().isForbidden());
     }
