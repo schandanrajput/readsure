@@ -38,12 +38,12 @@
     <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
 </div>
 <div th:fragment="widget">
-    <footer class="rs-footer">ReadSure demo &middot; use fake data only &middot; GST rule notes are for orientation, not tax advice</footer>
+    <footer class="rs-footer">ReadSure demo &middot; use fake data only &middot; GST rule notes are for orientation, not tax advice<br><span class="rs-credit">&#10022; Designed and developed by <strong>Chandan Singh</strong></span></footer>
     <button id="rs-chat-toggle" class="btn rs-chat-toggle" type="button" aria-label="Ask ReadSure">Ask ReadSure</button>
     <div id="rs-chat" class="rs-chat" hidden>
         <div class="rs-chat-head"><span>Ask about your documents</span><button id="rs-chat-close" type="button" class="rs-chat-close" aria-label="Close chat">&times;</button></div>
         <div id="rs-chat-log" class="rs-chat-log">
-            <div class="rs-msg rs-bot">Hi! Ask about the uploaded invoices, e.g. "What is the total of invoice INV-2026-0156?"</div>
+            <div class="rs-msg rs-bot">Hi! Ask about the uploaded invoices, e.g. "Which invoices are incorrect?" Type "help" for more.</div>
         </div>
         <form id="rs-chat-form" class="rs-chat-form">
             <input id="rs-chat-input" class="form-control form-control-sm" maxlength="400" placeholder="Type a question" autocomplete="off">

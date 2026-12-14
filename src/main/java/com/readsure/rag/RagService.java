@@ -73,7 +73,8 @@ public class RagService {
     private List<Scored> retrieve(String question, List<DocText> docs, boolean useModel) {
         Bm25 bm25 = new Bm25(chunk(docs));
         List<Scored> candidates = bm25.search(question, CANDIDATES);
-        if (candidates.isEmpty() || !useModel) {
+        // A weak keyword match ends in "I don't know" anyway, so do not spend embedding calls on it.
+        if (candidates.isEmpty() || !useModel || candidates.stream().mapToDouble(Scored::bm25).max().orElse(0) < minScore) {
             return candidates.size() > topK ? candidates.subList(0, topK) : candidates;
         }
         try {

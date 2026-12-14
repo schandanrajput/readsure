@@ -10,6 +10,7 @@ import com.readsure.model.ExtractedInvoice;
 import com.readsure.model.Issue;
 import com.readsure.rag.Facts;
 import com.readsure.rag.Models.DocText;
+import com.readsure.rag.QuickAnswers;
 import com.readsure.repo.AuditRepository;
 import com.readsure.repo.DocumentRepository;
 import com.readsure.validate.ConfidenceScorer;
@@ -175,6 +176,13 @@ public class DocumentService {
             m.put(s.name(), docs.countByStatus(s));
         }
         return m;
+    }
+
+    @Transactional(readOnly = true)
+    public List<QuickAnswers.Item> snapshot() {
+        return docs.findAllByOrderByIdDesc().stream()
+                .map(d -> new QuickAnswers.Item(d.id, "Doc " + d.id + " (" + d.filename + ")", d.status, fields(d), issues(d)))
+                .toList();
     }
 
     @Transactional(readOnly = true)

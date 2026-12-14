@@ -11,7 +11,7 @@
         <button class="btn btn-primary" type="submit">Ask</button>
     </form>
     <div id="ask-result"></div>
-    <div class="small text-muted mt-3">Try: "Who issued invoice INV-2026-0156?" · "What is the total of invoice INV-2026-0143?" · "What is the weather today?" (it should refuse)</div>
+    <div class="small text-muted mt-3">Try: "How many invoices are there?" · "Which invoices are incorrect?" · "Who issued invoice INV-2026-0156?" · "What is the total of invoice INV-2026-0143?" · "What is the weather today?" (it should refuse)</div>
 </div>
 <script>
     const form = document.getElementById('ask-form');
@@ -27,10 +27,10 @@
             out.textContent = '';
             const card = document.createElement('div'); card.className = 'card';
             const body = document.createElement('div'); body.className = 'card-body';
-            const ans = document.createElement('p'); ans.className = 'mb-2'; ans.textContent = data.answer || data.error || 'No answer';
+            const ans = document.createElement('p'); ans.className = 'mb-2'; ans.style.whiteSpace = 'pre-line'; ans.textContent = data.answer || data.error || 'No answer';
             body.appendChild(ans);
             if (data.sources && data.sources.length) {
-                const h = document.createElement('div'); h.className = 'small fw-bold'; h.textContent = 'Sources (' + data.mode + ' mode)';
+                const h = document.createElement('div'); h.className = 'small fw-bold'; h.textContent = data.mode === 'app' ? 'Sources' : 'Sources (' + data.mode + ' mode)';
                 body.appendChild(h);
                 data.sources.forEach(s => {
                     const p = document.createElement('div'); p.className = 'small text-muted';

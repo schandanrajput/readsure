@@ -4,6 +4,7 @@ import com.readsure.eval.EvalService;
 import com.readsure.model.DocumentEntity;
 import com.readsure.model.ExtractedInvoice;
 import com.readsure.rag.Models.Answer;
+import com.readsure.rag.QuickAnswers;
 import com.readsure.rag.RagService;
 import com.readsure.service.DocumentService;
 import com.readsure.service.RateLimiter;
@@ -35,16 +36,18 @@ public class ApiController {
 
     private final DocumentService documents;
     private final RagService rag;
+    private final QuickAnswers quick;
     private final EvalService eval;
     private final RateLimiter limiter;
     private final int asksPer10Min;
     private final int uploadsPerHour;
 
-    public ApiController(DocumentService documents, RagService rag, EvalService eval, RateLimiter limiter,
+    public ApiController(DocumentService documents, RagService rag, QuickAnswers quick, EvalService eval, RateLimiter limiter,
                          @Value("${readsure.limits.ask-per-10-min}") int asksPer10Min,
                          @Value("${readsure.limits.upload-per-hour}") int uploadsPerHour) {
         this.documents = documents;
         this.rag = rag;
+        this.quick = quick;
         this.eval = eval;
         this.limiter = limiter;
         this.asksPer10Min = asksPer10Min;
@@ -94,6 +97,11 @@ public class ApiController {
         String q = req.question() == null ? "" : req.question().trim();
         if (q.isEmpty() || q.length() > MAX_QUESTION) {
             return ResponseEntity.badRequest().body(Map.of("error", "question must be 1-" + MAX_QUESTION + " characters"));
+        }
+        // Small talk, counts and simple lookups are answered here: no model call, so no rate limit needed.
+        var local = quick.answer(q, documents::snapshot);
+        if (local.isPresent()) {
+            return ResponseEntity.ok(local.get());
         }
         if (!limiter.allow("ask:" + auth.getName() + ":" + request.getRemoteAddr(), asksPer10Min, 600_000L)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "too many questions, please wait a few minutes"));

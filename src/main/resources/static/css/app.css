@@ -101,3 +101,7 @@ h1.h3 { font-size: 1.7rem; }
 .rs-signin { max-width: 420px; padding-top: 1.5rem; padding-bottom: 1.5rem; }
 .rs-brand { display: flex; align-items: center; justify-content: center; gap: .85rem; margin-bottom: .5rem; }
 .rs-brand h1 { margin: 0; line-height: 1; }
+
+/* Author credit: a highlighted badge that reads well on the light pages and on the dark sign-in page. */
+.rs-credit { display: inline-block; margin-top: .8rem; padding: .55rem 1.2rem; border-radius: 18px; font-size: .9rem; color: #fff; background: linear-gradient(120deg, var(--rs-navy), var(--rs-brand)); border: 2px solid #7fe6dc; box-shadow: 0 6px 18px rgba(53,86,214,.35); }
+.rs-credit strong { color: #7fe6dc; font-size: 1rem; letter-spacing: .02em; white-space: nowrap; }

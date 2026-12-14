@@ -29,6 +29,7 @@
         var div = document.createElement('div');
         div.className = 'rs-msg ' + cls;
         div.textContent = text;       // text only: model output is never inserted as HTML
+        div.style.whiteSpace = 'pre-line';
         log.appendChild(div);
         log.scrollTop = log.scrollHeight;
         return div;
